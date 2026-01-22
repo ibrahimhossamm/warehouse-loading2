@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تحميل سيارات جملة</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { font-family: Tahoma; background:#f4f4f4; margin:0; padding:10px; }
+h2,h3 { margin:6px 0; }
+.box { background:#fff; padding:10px; margin-bottom:10px; border-radius:6px; }
+button { padding:10px; margin:4px 0; width:100%; font-size:16px; }
+table { width:100%; border-collapse:collapse; }
+th,td { border:1px solid #ccc; padding:6px; text-align:center; }
+th { background:#eee; }
+input, select { width:100%; padding:6px; }
+.locked input { background:#eee; pointer-events:none; }
+.hidden { display:none; }
+.popup {
+  position:fixed; inset:0; background:rgba(0,0,0,.4);
+  display:flex; align-items:center; justify-content:center;
+}
+.popup .content {
+  background:#fff; width:95%; max-height:90%;
+  overflow:auto; padding:10px; border-radius:8px;
+}
+.small { font-size:13px; color:#555; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 0 -->
+<div id="pageStart" class="box">
+  <h2>نظام المستودع</h2>
+  <button onclick="openLoadPage()">🚚 تحميل سيارة جملة</button>
+</div>
+
+<!-- PAGE 1 -->
+<div id="pageLoad" class="hidden">
+
+  <div class="box">
+    <h3>تعريف السائق</h3>
+    <input id="driverName" placeholder="اسم السائق">
+    <button onclick="saveDriver()">حفظ وبدء التحميل</button>
+    <div id="driverLabel" class="small"></div>
+  </div>
+
+  <div class="box">
+    <h3>الأصناف المحمّلة</h3>
+    <table id="loadTable">
+      <tr>
+        <th>الصنف</th>
+        <th>الكمية</th>
+        <th>بدل تالف</th>
+        <th>إجراء</th>
+      </tr>
+    </table>
+    <button onclick="addLoadRow()">➕ إضافة صنف</button>
+  </div>
+
+  <div class="box">
+    <button onclick="openReturnPopup()">📦 جرد بضاعة راجعة</button>
+    <button onclick="goHome()">⬅ رجوع</button>
+  </div>
+
+</div>
+
+<!-- POPUP: RETURN -->
+<div id="returnPopup" class="popup hidden">
+  <div class="content">
+    <h3>جرد بضاعة راجعة</h3>
+    <div id="returnDriver" class="small"></div>
+
+    <table id="returnTable">
+      <tr>
+        <th>الصنف</th>
+        <th>الحالة</th>
+        <th>الكمية</th>
+        <th>ملاحظات</th>
+        <th></th>
+      </tr>
+    </table>
+
+    <button onclick="addReturnRow()">➕ إضافة صنف</button>
+    <button onclick="closeReturn()">حفظ وإغلاق</button>
+  </div>
+</div>
+
+<script>
+let driver = '';
+let loadData = [];
+let returnData = [];
+
+/* NAV */
+function openLoadPage(){
+  pageStart.classList.add('hidden');
+  pageLoad.classList.remove('hidden');
+}
+function goHome(){
+  location.reload();
+}
+
+/* DRIVER */
+function saveDriver(){
+  if(!driverName.value.trim()) return alert('أدخل اسم السائق');
+  driver = driverName.value.trim();
+  driverLabel.innerText = 'السائق الحالي: ' + driver;
+}
+
+/* LOAD */
+function addLoadRow(){
+  const r = loadTable.insertRow(-1);
+  r.innerHTML = `
+    <td><input></td>
+    <td><input type="number" min="0"></td>
+    <td><input type="number" min="0"></td>
+    <td>
+      <button onclick="saveRow(this)">حفظ</button>
+      <button onclick="deleteRow(this)">🗑</button>
+    </td>`;
+}
+
+function saveRow(btn){
+  const row = btn.closest('tr');
+  const item = row.cells[0].children[0].value;
+  const qty = row.cells[1].children[0].value;
+  if(!item || qty==='' ) return alert('أدخل الصنف والكمية');
+  row.classList.add('locked');
+  btn.disabled = true;
+}
+
+function deleteRow(btn){
+  btn.closest('tr').remove();
+}
+
+/* RETURN */
+function openReturnPopup(){
+  if(!driver) return alert('عرّف السائق أولاً');
+  returnDriver.innerText = 'السائق: ' + driver;
+  returnPopup.classList.remove('hidden');
+}
+function closeReturn(){
+  returnPopup.classList.add('hidden');
+}
+
+function addReturnRow(){
+  const r = returnTable.insertRow(-1);
+  r.innerHTML = `
+    <td><input></td>
+    <td>
+      <select>
+        <option>سليم</option>
+        <option>تالف</option>
+        <option>نقص</option>
+      </select>
+    </td>
+    <td><input type="number" min="0"></td>
+    <td><input></td>
+    <td><button onclick="this.closest('tr').remove()">🗑</button></td>`;
+}
+</script>
+
+</body>
+</html>
